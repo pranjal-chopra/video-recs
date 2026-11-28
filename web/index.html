@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src http: https:; base-uri 'none'; form-action 'none'">
+<title>Keyword Videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --panel: #FFFFFF;
+    --sunken: #E6EAF0;
+    --ink: #0E1726;
+    --muted: #586277;
+    --line: #D6DBE4;
+    --focus: #2F6BFF;
+    --danger: #B42318;
+    --k1: #2F6BFF;
+    --k2: #E5484D;
+    --k3: #12A594;
+    --k4: #F5A524;
+    --k5: #8E4EC6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0C1220;
+      --panel: #131B2D;
+      --sunken: #1C2640;
+      --ink: #E9EDF5;
+      --muted: #9BA6BC;
+      --line: #2A3550;
+      --danger: #FF8A80;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 20px 64px; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .mark { display: flex; gap: 3px; }
+  .mark span { width: 6px; height: 20px; border-radius: 2px; }
+  .mark span:nth-child(1) { background: var(--k1); }
+  .mark span:nth-child(2) { background: var(--k3); }
+  .mark span:nth-child(3) { background: var(--k4); }
+  .who { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.9375rem; min-width: 0; }
+  .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36vw; }
+
+  /* buttons */
+  .btn {
+    height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid var(--line);
+    background: transparent; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.primary:hover:not(:disabled) { opacity: 0.9; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.small { height: 36px; padding: 0 14px; font-size: 0.9375rem; }
+
+  /* status */
+  .status { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--line); background: var(--panel); border-radius: 0 8px 8px 0; font-size: 0.9375rem; }
+  .status.error { border-left-color: var(--danger); color: var(--danger); }
+  .status:empty { display: none; }
+
+  /* sign in */
+  .auth { max-width: 440px; margin: 7vh auto 0; }
+  .auth h1 { font-size: clamp(1.9rem, 5vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .auth .lede { color: var(--muted); margin: 0 0 28px; }
+  .auth form { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 16px; }
+  .field-label { display: block; font-weight: 600; font-size: 0.9375rem; margin-bottom: 6px; }
+  .text-input {
+    width: 100%; height: 44px; padding: 0 12px; border-radius: 8px;
+    border: 1.5px solid var(--line); background: var(--bg);
+  }
+  .text-input:focus-visible { outline-offset: 0; border-color: var(--focus); }
+  .hint { color: var(--muted); font-size: 0.875rem; margin: 6px 0 0; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row .btn { flex: 1 1 140px; }
+
+  /* composer */
+  .composer { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .composer:focus-within { border-color: var(--focus); }
+  .composer h1 { font-size: clamp(1.5rem, 3.5vw, 2rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 14px; }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--line); cursor: text; }
+  .keys input { flex: 1 1 160px; min-width: 120px; border: 0; outline: 0; background: transparent; font-size: 1.125rem; height: 38px; }
+  .chip {
+    --c: var(--k1);
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 999px;
+    border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--panel)); font-weight: 600;
+  }
+  .chip button {
+    width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center; font-size: 1.125rem; line-height: 1; color: var(--muted);
+  }
+  .chip button:hover { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--ink); }
+  .composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .count { color: var(--muted); font-size: 0.9375rem; }
+  .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .suggest .lbl { color: var(--muted); font-size: 0.9375rem; margin-right: 2px; }
+  .sug { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 0.9375rem; }
+  .sug:hover:not(:disabled) { border-color: var(--ink); }
+  .sug:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* layout */
+  .main { display: grid; gap: 40px; margin-top: 32px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr) 280px; } }
+
+  .results-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 18px; }
+  .results-head h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin: 0; }
+  .results-head .note { color: var(--muted); font-size: 0.9375rem; }
+  .empty { color: var(--muted); border: 1.5px dashed var(--line); border-radius: 14px; padding: 36px 24px; text-align: center; }
+
+  /* result grid */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 18px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .card-link { color: inherit; text-decoration: none; display: block; border-radius: 8px; }
+  .frame { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--sunken); }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rank {
+    position: absolute; left: 8px; top: 8px; min-width: 28px; padding: 1px 8px; border-radius: 6px; text-align: center;
+    background: var(--ink); color: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .dur {
+    position: absolute; right: 8px; bottom: 13px; padding: 1px 6px; border-radius: 4px;
+    background: rgba(0, 0, 0, 0.78); color: #fff; font-size: 0.75rem; font-variant-numeric: tabular-nums;
+  }
+  .stripe { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; display: flex; }
+  .stripe span { flex: 1; }
+  .title {
+    margin: 10px 0 4px; font-size: 1rem; line-height: 1.3; font-weight: 600;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-link:hover .title { text-decoration: underline; }
+  .channel { color: var(--muted); font-size: 0.875rem; margin: 0; }
+  .stats { display: flex; gap: 12px; color: var(--muted); font-size: 0.8125rem; margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { --c: var(--line); display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.75rem; }
+  .tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+  /* history */
+  .history h2 { font-size: 1rem; margin: 0 0 8px; }
+  .history ul { list-style: none; margin: 0; padding: 0; }
+  .hist { display: block; width: 100%; text-align: left; padding: 10px 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .hist:hover .hist-keys { text-decoration: underline; }
+  .hist-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hist-time { display: block; margin-top: 4px; color: var(--muted); font-size: 0.8125rem; }
+  .history .btn { margin-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>Keyword Videos</div>
+    <div class="who" id="who" hidden>
+      <span id="whoEmail"></span>
+      <button class="btn small" id="signOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <!-- Sign in -->
+  <section class="auth" id="viewAuth" hidden>
+    <h1>Find videos with a few keywords.</h1>
+    <p class="lede">Sign in to get 10 picks from one to five keywords, like cooking or bollywood.</p>
+    <form id="authForm" novalidate>
+      <div>
+        <label class="field-label" for="email">Email</label>
+        <input class="text-input" id="email" type="email" autocomplete="email" required>
+      </div>
+      <div>
+        <label class="field-label" for="password">Password</label>
+        <input class="text-input" id="password" type="password" autocomplete="current-password" required>
+        <p class="hint">New accounts need 10 to 128 characters.</p>
+      </div>
+      <div>
+        <label class="field-label" for="apiBase">API address</label>
+        <input class="text-input" id="apiBase" type="url" inputmode="url" spellcheck="false" required>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="signIn" type="submit">Sign in</button>
+        <button class="btn" id="register" type="button">Create account</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="viewApp" hidden>
+    <div class="composer">
+      <h1>What do you feel like watching?</h1>
+      <label class="sr" for="keyInput">Keywords</label>
+      <div class="keys" id="keys">
+        <span id="chips" style="display: contents"></span>
+        <input id="keyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a keyword, press Enter">
+      </div>
+      <p class="hint" id="keyHint">Use letters, numbers and hyphens. Press Enter, comma or space after each keyword.</p>
+      <div class="composer-foot">
+        <span class="count" id="count">0 of 5 keywords</span>
+        <button class="btn primary" id="go" type="button" disabled>Get videos</button>
+      </div>
+      <div class="suggest" id="suggest"><span class="lbl">Try</span></div>
+    </div>
+
+    <div class="main">
+      <section aria-labelledby="resultsTitle">
+        <div id="results"></div>
+      </section>
+      <aside class="history" aria-labelledby="histTitle">
+        <h2 id="histTitle">Recent searches</h2>
+        <ul id="historyList"></ul>
+        <p class="hint" id="historyEmpty">Your searches will appear here.</p>
+        <button class="btn small" id="more" type="button" hidden>Load more</button>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PALETTE = ['var(--k1)', 'var(--k2)', 'var(--k3)', 'var(--k4)', 'var(--k5)'];
+  const KW_RE = /^[a-z0-9-]{2,30}$/;
+  const MAX_KEYWORDS = 5;
+  const SUGGESTIONS = ['cooking', 'bollywood', 'sports', 'music', 'gaming', 'travel', 'tech', 'news'];
+  const DEFAULT_BASE = 'http://127.0.0.1:8080';
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- storage (tokens live in sessionStorage: cleared when the tab closes) ----------
+  const ss = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
+    del(k) { try { sessionStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+  };
+
+  const state = {
+    base: ls.get('kv.base') || DEFAULT_BASE,
+    access: ss.get('kv.access'),
+    refresh: ss.get('kv.refresh'),
+    email: ss.get('kv.email'),
+    keywords: [],
+    cursor: '',
+    busy: false,
+  };
+  let colors = new Map();
+
+  // ---------- small DOM helper (never uses innerHTML, so API data cannot inject markup) ----------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  function notify(msg, kind) {
+    const el = $('status');
+    el.textContent = msg || '';
+    el.className = 'status' + (kind === 'error' ? ' error' : '');
+  }
+
+  // ---------- API ----------
+  class ApiError extends Error {
+    constructor(kind, status, code, message) {
+      super(message);
+      this.kind = kind;
+      this.status = status;
+      this.code = code;
+    }
+  }
+
+  function friendly(status, err) {
+    const code = err.code || '';
+    switch (status) {
+      case 400: return err.message || 'The request was not valid.';
+      case 401: return code === 'INVALID_CREDENTIALS'
+        ? 'Email or password is incorrect.'
+        : 'Your session has ended. Sign in again.';
+      case 409: return 'That email is already registered. Use Sign in instead.';
+      case 429: return 'Too many requests. Wait a minute, then try again.';
+      case 503: return code === 'NO_DATA'
+        ? 'No videos are available right now. YouTube may be unreachable or the daily quota is used up. Try again later.'
+        : 'The service is temporarily unavailable. Try again in a few seconds.';
+      default: return 'The server hit an error.' + (err.request_id ? ' Request ID: ' + err.request_id : '');
+    }
+  }
+
+  async function request(path, { method = 'GET', body, token } = {}) {
+    const headers = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    let res;
+    try {
+      res = await fetch(state.base + '/api/v1' + path, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      const here = location.origin === 'null'
+        ? 'this page (open it through a local web server, not by double-clicking the file)'
+        : 'this page\'s address (' + location.origin + ')';
+      throw new ApiError('network', 0, '',
+        'Cannot reach the API at ' + state.base + '. Check that the server is running, that the address is right, ' +
+        'and that ' + here + ' is listed in ALLOWED_ORIGINS.');
+    }
+    let data = null;
+    const text = await res.text();
+    if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+    if (!res.ok) {
+      const err = data && data.error ? data.error : {};
+      throw new ApiError('http', res.status, err.code || '', friendly(res.status, err));
+    }
+    return data;
+  }
+
+  // Refresh tokens are single use, so concurrent 401s must share one refresh call.
+  let refreshing = null;
+  function refreshTokens() {
+    if (!state.refresh) return Promise.resolve(false);
+    if (!refreshing) {
+      refreshing = (async () => {
+        try {
+          const t = await request('/auth/refresh', { method: 'POST', body: { refresh_token: state.refresh } });
+          saveSession(t);
+          return true;
+        } catch (e) {
+          if (e instanceof ApiError && e.kind === 'http') clearSession();
+          return false;
+        } finally {
+          refreshing = null;
+        }
+      })();
+    }
+    return refreshing;
+  }
+
+  async function authed(path, opts = {}) {
+    try {
+      return await request(path, { ...opts, token: state.access });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401 && state.refresh) {
+        if (await refreshTokens()) return request(path, { ...opts, token: state.access });
+        throw new ApiError('http', 401, 'SESSION', 'Your session expired. Sign in again.');
+      }
+      throw e;
+    }
+  }
+
+  function saveSession(t, email) {
+    state.access = t.access_token;
+    state.refresh = t.refresh_token;
+    ss.set('kv.access', state.access);
+    ss.set('kv.refresh', state.refresh);
+    if (email) { state.email = email; ss.set('kv.email', email); }
+  }
+
+  function clearSession() {
+    state.access = state.refresh = state.email = null;
+    ss.del('kv.access'); ss.del('kv.refresh'); ss.del('kv.email');
+  }
+
+  function handleError(e) {
+    if (e instanceof ApiError && e.code === 'SESSION') {
+      clearSession();
+      showAuth(e.message, 'error');
+      return;
+    }
+    notify(e && e.message ? e.message : 'Something went wrong.', 'error');
+  }
+
+  // ---------- views ----------
+  function showAuth(msg, kind) {
+    $('viewApp').hidden = true;
+    $('who').hidden = true;
+    $('viewAuth').hidden = false;
+    $('apiBase').value = state.base;
+    notify(msg || '', kind);
+  }
+
+  function showApp() {
+    $('viewAuth').hidden = true;
+    $('viewApp').hidden = false;
+    $('who').hidden = false;
+    $('whoEmail').textContent = state.email || '';
+    notify('');
+    renderChips();
+    renderSuggestions();
+    renderEmpty();
+    loadHistory(true);
+    $('keyInput').focus();
+  }
+
+  // ---------- sign in / register ----------
+  function readBase() {
+    const raw = $('apiBase').value.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\/[^\s/]+$/i.test(raw)) {
+      throw new ApiError('local', 0, '', 'Enter the API address as http://host:port, for example http://127.0.0.1:8080.');
+    }
+    state.base = raw;
+    ls.set('kv.base', raw);
+  }
+
+  function readCredentials(forRegister) {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    if (!email.includes('@')) throw new ApiError('local', 0, '', 'Enter a valid email address.');
+    if (forRegister && (password.length < 10 || password.length > 128)) {
+      throw new ApiError('local', 0, '', 'Use 10 to 128 characters for the password.');
+    }
+    if (!password) throw new ApiError('local', 0, '', 'Enter your password.');
+    return { email, password };
+  }
+
+  function setAuthBusy(busy) {
+    $('signIn').disabled = busy;
+    $('register').disabled = busy;
+  }
+
+  async function login(creds) {
+    const t = await request('/auth/login', { method: 'POST', body: creds });
+    saveSession(t, creds.email.toLowerCase());
+  }
+
+  async function onSignIn(ev) {
+    ev.preventDefault();
+    setAuthBusy(true);
+    notify('Signing in...');
+    try {
+      readBase();
+      await login(readCredentials(false));
+      $('password').value = '';
+      showApp();
+    } catch (e) { handleError(e); } finally { setAuthBusy(false); }
+  }
+
+  async function onRegister() {
+    setAuthBusy(true);
+    notify('Creating your account...');
+    try {
+      readBase();
+      const creds = readCredentials(true);
+      await request('/auth/register', { method: 'POST', body: creds });
+      await login(creds);
+      $('password').value = '';
+      showApp();
+    } catch (e) { handleError(e); } finally { setAuthBusy(false); }
+  }
+
+  async function onSignOut() {
+    try {
+      await authed('/auth/logout', { method: 'POST', body: { refresh_token: state.refresh } });
+    } catch { /* signing out locally is enough if this fails */ }
+    clearSession();
+    state.keywords = [];
+    showAuth('You are signed out.');
+  }
+
+  // ---------- keyword composer ----------
+  function assignColors() {
+    colors = new Map();
+    state.keywords.forEach((k, i) => colors.set(k, PALETTE[i % PALETTE.length]));
+  }
+
+  function setKeywords(list) {
+    state.keywords = list.slice(0, MAX_KEYWORDS);
+    assignColors();
+    renderChips();
+    renderSuggestions();
+  }
+
+  function hint(msg, isError) {
+    const el = $('keyHint');
+    el.textContent = msg;
+    el.style.color = isError ? 'var(--danger)' : '';
+  }
+  const DEFAULT_HINT = 'Use letters, numbers and hyphens. Press Enter, comma or space after each keyword.';
+
+  function addKeyword(raw) {
+    const kw = raw.trim().toLowerCase();
+    if (!kw) return true;
+    if (!KW_RE.test(kw)) {
+      hint('"' + kw + '" is not valid. Use 2 to 30 letters, numbers or hyphens.', true);
+      return false;
+    }
+    if (state.keywords.includes(kw)) { hint(DEFAULT_HINT, false); return true; }
+    if (state.keywords.length >= MAX_KEYWORDS) {
+      hint('Five keywords is the maximum. Remove one to add another.', true);
+      return false;
+    }
+    setKeywords([...state.keywords, kw]);
+    hint(DEFAULT_HINT, false);
+    return true;
+  }
+
+  // Commits finished tokens from the input; leaves an unfinished or invalid token in place.
+  function commitInput(final) {
+    const input = $('keyInput');
+    const parts = input.value.split(/[\s,]+/);
+    const tail = final ? '' : parts.pop();
+    let rest = tail;
+    for (let i = 0; i < parts.length; i++) {
+      if (!addKeyword(parts[i])) { rest = parts.slice(i).concat(tail ? [tail] : []).join(' '); break; }
+    }
+    input.value = rest;
+  }
+
+  function renderChips() {
+    const box = $('chips');
+    box.replaceChildren(...state.keywords.map((k) => {
+      const chip = h('span', { class: 'chip' },
+        k,
+        h('button', { type: 'button', 'aria-label': 'Remove ' + k, onclick: () => {
+          setKeywords(state.keywords.filter((x) => x !== k));
+          $('keyInput').focus();
+        } }, '\u00d7'));
+      chip.style.setProperty('--c', colors.get(k) || PALETTE[0]);
+      return chip;
+    }));
+    $('count').textContent = state.keywords.length + ' of ' + MAX_KEYWORDS + ' keywords';
+    $('go').disabled = state.busy || state.keywords.length === 0;
+  }
+
+  function renderSuggestions() {
+    const box = $('suggest');
+    box.replaceChildren(h('span', { class: 'lbl' }, 'Try'),
+      ...SUGGESTIONS.map((s) => h('button', {
+        class: 'sug', type: 'button',
+        disabled: state.keywords.includes(s) || state.keywords.length >= MAX_KEYWORDS,
+        onclick: () => { addKeyword(s); $('keyInput').focus(); },
+      }, s)));
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    $('go').disabled = busy || state.keywords.length === 0;
+    $('go').textContent = busy ? 'Finding videos...' : 'Get videos';
+  }
+
+  // ---------- formatting ----------
+  const nf = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function fmtViews(n) { return n > 0 ? nf.format(n) + (n === 1 ? ' view' : ' views') : ''; }
+  function fmtDuration(s) {
+    const hrs = Math.floor(s / 3600), min = Math.floor((s % 3600) / 60), sec = s % 60;
+    return hrs ? hrs + ':' + pad(min) + ':' + pad(sec) : min + ':' + pad(sec);
+  }
+  function fmtAge(iso) {
+    const t = Date.parse(iso);
+    if (!t || new Date(t).getFullYear() < 2000) return '';
+    const diff = (t - Date.now()) / 1000;
+    const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    for (const [unit, sec] of units) {
+      if (Math.abs(diff) >= sec) return rtf.format(Math.round(diff / sec), unit);
+    }
+    return 'just now';
+  }
+  function safeImage(url) {
+    try { const u = new URL(url); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
+  }
+
+  // ---------- results ----------
+  function renderEmpty() {
+    $('results').replaceChildren(h('p', { class: 'empty' },
+      'Add one to five keywords, then press Get videos to see 10 picks.'));
+  }
+
+  function renderLoading(kws) {
+    $('results').replaceChildren(h('p', { class: 'empty' }, 'Finding videos for ' + kws.join(', ') + '...'));
+  }
+
+  function renderResults(data, snap) {
+    const videos = data.videos || [];
+    const head = h('div', { class: 'results-head' },
+      h('h2', { id: 'resultsTitle' }, videos.length + ' videos for ' + (data.keywords || []).join(', ')),
+      h('span', { class: 'note' }, data.cached ? 'Served from stored results' : 'Fetched fresh from YouTube'));
+    const grid = h('ol', { class: 'grid' }, videos.map((v, i) => card(v, i, snap)));
+    $('results').replaceChildren(head, grid);
+  }
+
+  function card(v, i, snap) {
+    const id = String(v.video_id || '');
+    const href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const thumb = safeImage(v.thumbnail_url);
+    const matched = Array.isArray(v.matched_keywords) ? v.matched_keywords : [];
+
+    const stripe = h('div', { class: 'stripe', 'aria-hidden': 'true' }, matched.map((k) => {
+      const s = h('span');
+      s.style.background = snap.get(k) || 'var(--line)';
+      return s;
+    }));
+    const img = thumb ? h('img', {
+      src: thumb, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+      onerror: (e) => e.target.remove(),
+    }) : null;
+    const frame = h('div', { class: 'frame' },
+      img,
+      h('span', { class: 'rank', 'aria-hidden': 'true' }, String(i + 1)),
+      v.duration_seconds > 0 ? h('span', { class: 'dur' }, fmtDuration(v.duration_seconds)) : null,
+      stripe);
+
+    const tags = matched.map((k) => {
+      const t = h('span', { class: 'tag' }, k);
+      t.style.setProperty('--c', snap.get(k) || 'var(--line)');
+      return t;
+    });
+    const views = fmtViews(v.view_count);
+    const age = fmtAge(v.published_at);
+
+    return h('li', {},
+      h('a', { class: 'card-link', href, target: '_blank', rel: 'noopener noreferrer' },
+        frame,
+        h('h3', { class: 'title' }, v.title || 'Untitled video')),
+      h('p', { class: 'channel' }, v.channel || ''),
+      (views || age) ? h('p', { class: 'stats' }, views ? h('span', {}, views) : null, age ? h('span', {}, age) : null) : null,
+      tags.length ? h('div', { class: 'tags' }, tags) : null);
+  }
+
+  async function run() {
+    commitInput(true);
+    if (state.busy || state.keywords.length === 0) return;
+    const kws = state.keywords.slice();
+    const snap = new Map(colors);
+    setBusy(true);
+    notify('');
+    renderLoading(kws);
+    try {
+      const data = await authed('/recommendations?keywords=' + encodeURIComponent(kws.join(',')));
+      renderResults(data, snap);
+      loadHistory(true);
+    } catch (e) {
+      renderEmpty();
+      handleError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ---------- history ----------
+  async function loadHistory(reset) {
+    try {
+      const q = '/history?limit=10' + (!reset && state.cursor ? '&cursor=' + encodeURIComponent(state.cursor) : '');
+      const data = await authed(q);
+      const items = data.items || [];
+      const list = $('historyList');
+      if (reset) list.replaceChildren();
+      for (const it of items) list.append(historyItem(it));
+      state.cursor = data.next_cursor || '';
+      $('more').hidden = !state.cursor;
+      $('historyEmpty').hidden = list.children.length > 0;
+    } catch (e) { handleError(e); }
+  }
+
+  function historyItem(it) {
+    const kws = Array.isArray(it.keywords) ? it.keywords : [];
+    const when = new Date(it.created_at);
+    return h('li', {},
+      h('button', { class: 'hist', type: 'button', onclick: () => { setKeywords(kws); run(); } },
+        h('span', { class: 'hist-keys' }, kws.map((k) => h('span', { class: 'tag' }, k))),
+        h('span', { class: 'hist-time' }, isNaN(when) ? '' : when.toLocaleString())));
+  }
+
+  // ---------- wiring ----------
+  function init() {
+    $('authForm').addEventListener('submit', onSignIn);
+    $('register').addEventListener('click', onRegister);
+    $('signOut').addEventListener('click', onSignOut);
+    $('go').addEventListener('click', run);
+    $('more').addEventListener('click', () => loadHistory(false));
+    $('keys').addEventListener('click', () => $('keyInput').focus());
+
+    const input = $('keyInput');
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (input.value.trim()) commitInput(true); else run();
+      } else if (ev.key === ',' || ev.key === ' ') {
+        if (input.value.trim()) { ev.preventDefault(); commitInput(true); }
+        else ev.preventDefault();
+      } else if (ev.key === 'Backspace' && input.value === '' && state.keywords.length) {
+        setKeywords(state.keywords.slice(0, -1));
+      }
+    });
+    input.addEventListener('input', () => { if (/[\s,]/.test(input.value)) commitInput(false); });
+    input.addEventListener('blur', () => commitInput(true));
+
+    if (state.access || state.refresh) showApp(); else showAuth();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
