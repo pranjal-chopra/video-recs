@@ -10,6 +10,7 @@ Built with **Go**, **PostgreSQL** and **Redis**. Every data endpoint needs authe
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
 - [Using real YouTube data](#using-real-youtube-data)
+- [Frontend](#frontend)
 - [API reference](#api-reference)
 - [Configuration](#configuration)
 - [Security](#security)
@@ -183,6 +184,25 @@ docker compose down -v     # stop and delete the database
 
 Quota facts: the default quota is 10,000 units per day. One keyword search costs 101 units (100 for `search.list`, 1 for `videos.list`), so roughly 100 uncached keyword searches per day. The API stops calling YouTube once 90 percent of `YOUTUBE_DAILY_QUOTA` is used (the day resets at midnight Pacific time) and serves stored data instead. Check your real quota in the Google Cloud console.
 
+## Frontend
+
+A small single-file web page lives in `web/index.html`. It has no build step and no dependencies. You sign in, type up to five keywords (each becomes a colored chip), and get 10 video cards. Each card shows its rank, duration and the keywords it matched, and recent searches can be re-run with one click.
+
+1. Allow the page's address in `.env`, then recreate the API container:
+   ```
+   ALLOWED_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
+   ```
+   ```bash
+   docker compose up -d --force-recreate api
+   ```
+2. Serve the page. Either use the VS Code **Live Server** extension (right-click `web/index.html`, then **Open with Live Server**), or run:
+   ```bash
+   python -m http.server 5500 --directory web      # Windows: py -m http.server 5500 --directory web
+   ```
+3. Open `http://127.0.0.1:5500`. Enter your API address on the sign-in screen (for example `http://127.0.0.1:8080`, or whichever port you mapped) and create an account.
+
+Do not open the file by double-clicking it. Browsers send the origin `null` for local files, so the API rejects the requests. Tokens are kept in `sessionStorage` and are cleared when the tab closes. In mock mode the thumbnails are blank because the fake video IDs do not exist on YouTube.
+
 ## API reference
 
 Base path: `/api/v1`. Request and response bodies are JSON. Protected endpoints need the header `Authorization: Bearer <access_token>`.
@@ -317,7 +337,7 @@ All settings are environment variables (see `.env.example`).
 | `YOUTUBE_DAILY_QUOTA` | `10000` | Daily quota units. The guard stops at 90 percent |
 | `YOUTUBE_REGION` | `IN` | Region code for searches |
 | `YOUTUBE_LANGUAGE` | `en` | Relevance language for searches |
-| `ALLOWED_ORIGINS` | empty | Comma separated CORS origins (empty means no CORS) |
+| `ALLOWED_ORIGINS` | empty | Comma separated CORS origins, for example the frontend's `http://127.0.0.1:5500` (empty means no CORS) |
 | `RATE_LIMIT_USER_RPM` | `60` | Requests per minute per user |
 | `RATE_LIMIT_AUTH_RPM` | `10` | Register, login and refresh requests per minute per IP |
 
@@ -353,6 +373,7 @@ video-recs/
     youtube/                   YouTube client, mock provider, quota costs
     recommend/                 keyword validation, ranking, caching, quota guard
     api/                       router, handlers, middleware, rate limiter
+  web/index.html               optional single-file frontend
   migrations/001_init.sql      schema (runs on first Postgres start)
   Dockerfile
   docker-compose.yml           api, postgres, redis
