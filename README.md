@@ -2,10 +2,23 @@
 
 A secure REST API written in Go that turns 1 to 5 plain keywords (for example `cooking`, `bollywood`, `sports`) into 10 relevant YouTube video recommendations. Input is keywords only, never sentences.
 
-Built with **Go**, **PostgreSQL** and **Redis**. Every data endpoint needs authentication and is rate limited.
+Built with **Go**, **PostgreSQL** and **Redis**. Every data endpoint needs authentication and is rate limited. A small web page is included as a frontend.
+
+## Demo
+
+**[Watch the demo video](YOUR_VIDEO_LINK)**
+
+The demo shows:
+
+1. Creating an account and signing in on the web page.
+2. Typing keywords (`cooking`, `bollywood`, `sports`) and getting 10 video picks, with the keyword colors and rank on each card.
+3. Repeating a search to show results served from stored data (cache).
+4. Security checks: no token gives 401, logout invalidates a token, refresh token reuse is rejected, login lockout and rate limiting.
+5. The architecture: Go API, Redis, PostgreSQL, YouTube.
 
 ## Contents
 
+- [Demo](#demo)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
@@ -30,7 +43,7 @@ Built with **Go**, **PostgreSQL** and **Redis**. Every data endpoint needs authe
 - Daily quota guard, plus fallback to stored Postgres results if YouTube fails.
 - Search history per user.
 - Mock mode: runs with fake videos, so no YouTube key is needed to try it.
-- Docker Compose setup, unit tests, structured JSON logs.
+- Single-file web frontend, Docker Compose setup, unit tests, a security test script, structured JSON logs.
 
 ## How it works
 
@@ -81,20 +94,18 @@ Selection order: pool and dedupe by video ID, score, quota pass (the keyword wit
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Go 1.22 or newer](https://go.dev/dl/) (only needed to create `go.mod` and run tests)
-- Git
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (must be running)
+- [Git](https://git-scm.com/)
+- [Go 1.22 or newer](https://go.dev/dl/) (optional, only to run the tests)
 
-### 1. Clone and prepare
+### 1. Clone
 
 ```bash
 git clone <your-repo-url>
 cd video-recs
-go mod init video-recs   # skip if go.mod already exists
-go mod tidy
 ```
 
-`go mod tidy` downloads dependencies and writes `go.mod` and `go.sum`. The Docker build needs both files, so commit them.
+The repository includes `go.mod` and `go.sum`, so you do not need Go to run the app with Docker.
 
 ### 2. Create your `.env`
 
@@ -102,19 +113,15 @@ go mod tidy
 cp .env.example .env          # PowerShell: copy .env.example .env
 ```
 
-Open `.env` and set `JWT_SECRET` to a random string of at least 32 characters:
-
-```bash
-openssl rand -hex 32
-```
-
-PowerShell 7 alternative:
+Open `.env` and set `JWT_SECRET` to a random string of at least 32 characters. In PowerShell:
 
 ```powershell
-[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+[guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
 ```
 
-Leave `YOUTUBE_MOCK=true` for now.
+Or with openssl: `openssl rand -hex 32`.
+
+Leave `YOUTUBE_MOCK=true` for now (fake videos, no YouTube key needed).
 
 ### 3. Start everything
 
@@ -122,16 +129,24 @@ Leave `YOUTUBE_MOCK=true` for now.
 docker compose up --build
 ```
 
-This starts PostgreSQL, Redis and the API. The database schema is created automatically on the first start. Wait for a log line containing `listening`.
+This starts PostgreSQL, Redis and the API. The database schema is created automatically on the first start. Wait for a log line containing `listening`, and leave this window open.
 
-The API is available at `http://localhost:8080`. If that port is taken, see [Troubleshooting](#troubleshooting).
+The API is available at **http://127.0.0.1:9090**. If another program already uses port 9090, set a different `API_PORT` in `.env` and run `docker compose up -d`.
+
+Check that it works (from a second terminal):
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:9090/healthz
+```
+
+It should print `status ok`.
 
 ### 4. Try it
 
 **PowerShell**
 
 ```powershell
-$base = "http://127.0.0.1:8080/api/v1"
+$base = "http://127.0.0.1:9090/api/v1"
 $cred = @{ email = "me@example.com"; password = "supersecret123" } | ConvertTo-Json
 
 # Register (run once, a second run returns 409)
@@ -152,7 +167,7 @@ Invoke-RestMethod -Uri "$base/history" -Headers $headers
 **bash / curl**
 
 ```bash
-BASE=http://localhost:8080/api/v1
+BASE=http://127.0.0.1:9090/api/v1
 
 curl -X POST $BASE/auth/register -d '{"email":"me@example.com","password":"supersecret123"}'
 
@@ -163,6 +178,10 @@ curl -H "Authorization: Bearer $TOKEN" "$BASE/recommendations?keywords=cooking,b
 ```
 
 You can also use Postman: send the same requests and set the header `Authorization: Bearer <access_token>`.
+
+### 5. Use the web page
+
+See [Frontend](#frontend) to open the web page and search by keyword in the browser.
 
 ### Stop and reset
 
@@ -180,7 +199,7 @@ docker compose down -v     # stop and delete the database
    YOUTUBE_API_KEY=<your key>
    YOUTUBE_MOCK=false
    ```
-4. Restart: `docker compose up --build`.
+4. Apply the change: `docker compose up -d --force-recreate api`.
 
 Quota facts: the default quota is 10,000 units per day. One keyword search costs 101 units (100 for `search.list`, 1 for `videos.list`), so roughly 100 uncached keyword searches per day. The API stops calling YouTube once 90 percent of `YOUTUBE_DAILY_QUOTA` is used (the day resets at midnight Pacific time) and serves stored data instead. Check your real quota in the Google Cloud console.
 
@@ -188,7 +207,7 @@ Quota facts: the default quota is 10,000 units per day. One keyword search costs
 
 A small single-file web page lives in `web/index.html`. It has no build step and no dependencies. You sign in, type up to five keywords (each becomes a colored chip), and get 10 video cards. Each card shows its rank, duration and the keywords it matched, and recent searches can be re-run with one click.
 
-1. Allow the page's address in `.env`, then recreate the API container:
+1. Make sure `.env` allows the page's address, then recreate the API container if you changed it:
    ```
    ALLOWED_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
    ```
@@ -199,7 +218,7 @@ A small single-file web page lives in `web/index.html`. It has no build step and
    ```bash
    python -m http.server 5500 --directory web      # Windows: py -m http.server 5500 --directory web
    ```
-3. Open `http://127.0.0.1:5500`. Enter your API address on the sign-in screen (for example `http://127.0.0.1:8080`, or whichever port you mapped) and create an account.
+3. Open `http://127.0.0.1:5500` (with Live Server the address is `http://127.0.0.1:5500/web/index.html`). On the sign-in screen, set **API address** to `http://127.0.0.1:9090` (your `API_PORT`) and press **Create account**.
 
 Do not open the file by double-clicking it. Browsers send the origin `null` for local files, so the API rejects the requests. Tokens are kept in `sessionStorage` and are cleared when the tab closes. In mock mode the thumbnails are blank because the fake video IDs do not exist on YouTube.
 
@@ -325,7 +344,8 @@ All settings are environment variables (see `.env.example`).
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `HTTP_ADDR` | `:8080` | Listen address inside the container or process |
+| `API_PORT` | `9090` | Port on your computer that maps to the API. Read by Docker Compose from `.env` |
+| `HTTP_ADDR` | `:8080` | Listen address inside the container or process (leave as is with Docker) |
 | `DATABASE_URL` | none (required) | PostgreSQL connection string |
 | `REDIS_ADDR` | `localhost:6379` | Redis address |
 | `REDIS_PASSWORD` | empty | Redis password (set in production) |
@@ -342,6 +362,8 @@ All settings are environment variables (see `.env.example`).
 | `RATE_LIMIT_AUTH_RPM` | `10` | Register, login and refresh requests per minute per IP |
 
 Region and language are fixed for all requests. If you change them, flush the Redis keyword cache (`docker compose exec redis redis-cli flushall`).
+
+After editing `.env`, apply it with `docker compose up -d --force-recreate api`.
 
 ## Security
 
@@ -373,7 +395,8 @@ video-recs/
     youtube/                   YouTube client, mock provider, quota costs
     recommend/                 keyword validation, ranking, caching, quota guard
     api/                       router, handlers, middleware, rate limiter
-  web/index.html               optional single-file frontend
+  web/index.html               single-file frontend
+  scripts/security-test.ps1    automated security checks (PowerShell)
   migrations/001_init.sql      schema (runs on first Postgres start)
   Dockerfile
   docker-compose.yml           api, postgres, redis
@@ -389,13 +412,21 @@ go test ./...
 go vet ./...
 ```
 
+Run the security checks against a running API (it creates a test user and prints PASS or FAIL for each check):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\security-test.ps1 -Base http://127.0.0.1:9090/api/v1
+```
+
+It checks authentication, tampered and unsigned tokens, input validation, refresh token reuse, logout, login lockout, rate limits, security headers, and that passwords and refresh tokens are stored only as hashes.
+
 Run the API outside Docker with only Postgres and Redis in containers:
 
 ```bash
-docker compose up postgres redis
+docker compose up -d postgres redis
 ```
 
-Then in PowerShell, load `.env` and start the API:
+Then in PowerShell, from the project root, load `.env` and start the API:
 
 ```powershell
 Get-Content .env | ForEach-Object {
@@ -405,6 +436,8 @@ go run ./cmd/api
 ```
 
 On bash: `set -a; source .env; set +a; go run ./cmd/api`.
+
+Note that `go run` does not read `.env` by itself, and the database port on your computer is set in `docker-compose.yml`. If you run Go outside Docker, make sure `DATABASE_URL` uses the port that Compose publishes for PostgreSQL.
 
 Inspect the database:
 
@@ -417,7 +450,9 @@ docker compose exec postgres psql -U recs -d recs -c "select email, created_at f
 | Problem | Fix |
 | --- | --- |
 | `curl -X` fails in PowerShell | `curl` is an alias for `Invoke-WebRequest`. Use `Invoke-RestMethod` as shown above, or call `curl.exe` |
-| A plain `404 Not Found` HTML page | Another program owns the port. Check with `netstat -ano \| findstr :8080`, then change the mapping in `docker-compose.yml`, for example `"9090:8080"` (keep the right side at 8080), and use that port |
+| Health check returns an HTML `404 Not Found` page, or "connection closed" | Another program owns the port. Check with `netstat -ano \| findstr :9090`, then set a different `API_PORT` in `.env` and run `docker compose up -d` |
+| Web page says "Cannot reach the API" | The **API address** in the form must match your port, for example `http://127.0.0.1:9090`. Check the port with `docker compose ps`, and make sure the page's address is in `ALLOWED_ORIGINS` |
+| `go run` says `DATABASE_URL is required` | `go run` does not read `.env`. Use `docker compose up --build`, or load `.env` first (see Development and testing) and run `go run ./cmd/api` from the project root |
 | `docker compose up` fails at `go.sum` | Run `go mod tidy` and commit `go.mod` and `go.sum` |
 | API exits with `JWT_SECRET must be at least 32 characters` | Set `JWT_SECRET` in `.env` |
 | API exits with `YOUTUBE_API_KEY is required` | Set `YOUTUBE_MOCK=true` or provide a key |

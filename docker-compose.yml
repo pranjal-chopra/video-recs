@@ -34,7 +34,7 @@ services:
       DATABASE_URL: postgres://recs:recs@postgres:5432/recs?sslmode=disable
       REDIS_ADDR: redis:6379
     ports:
-      - "8080:8080"
+      - "${API_PORT:-9090}:8080"
     depends_on:
       postgres:
         condition: service_healthy
