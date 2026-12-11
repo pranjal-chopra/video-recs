@@ -6,15 +6,7 @@ Built with **Go**, **PostgreSQL** and **Redis**. Every data endpoint needs authe
 
 ## Demo
 
-**[Watch the demo video](YOUR_VIDEO_LINK)**
-
-The demo shows:
-
-1. Creating an account and signing in on the web page.
-2. Typing keywords (`cooking`, `bollywood`, `sports`) and getting 10 video picks, with the keyword colors and rank on each card.
-3. Repeating a search to show results served from stored data (cache).
-4. Security checks: no token gives 401, logout invalidates a token, refresh token reuse is rejected, login lockout and rate limiting.
-5. The architecture: Go API, Redis, PostgreSQL, YouTube.
+**[Watch the demo video](https://drive.google.com/file/d/1Ph-KDYqpBhzQC0ML8VuwfacVI4NJ2Vir/view?usp=sharing)**
 
 ## Contents
 
